@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kino bot</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0b1424;--card:#131b2b;--line:#233149;--text:#f1f5fb;--dim:#98a6bd;--acc:#5fdcf5;--gold:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:900px;margin:auto}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.brand b{font-size:21px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;font-weight:600;font-size:15px;white-space:nowrap}
+input{width:100%;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+input::placeholder{color:var(--dim)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:20px 0 10px}
+h2{font-size:20px;margin:0}.dim{color:var(--dim);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}
+.row .c{flex:0 0 116px}
+.c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.c.on{border-color:var(--acc)}
+.open{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;height:100%}
+.p{display:flex;align-items:center;justify-content:center;aspect-ratio:2/3;background:linear-gradient(160deg,#1d3352,#101828);overflow:hidden;font-size:34px}
+.p img{width:100%;height:100%;object-fit:cover;display:block}
+.i{display:block;padding:10px 12px 12px}.i b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;overflow-wrap:anywhere}
+.rate{position:absolute;top:8px;right:8px;background:#0b1220e0;color:var(--gold);font-weight:700;font-size:14px;border-radius:10px;padding:3px 8px}
+.tag{position:absolute;right:8px;top:40px;background:var(--acc);color:#06202a;font-weight:700;font-size:13px;border-radius:10px;padding:3px 8px}.row .tag,.tag.up{top:8px}.tag .ic{width:.9em;height:.9em;margin-right:.25em;vertical-align:-.1em}
+.vid{position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.heart{position:absolute;left:8px;top:6px;width:44px;height:44px;border-radius:50%;background:#0b1220d9;text-align:center;font-size:19px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.chips button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:600}
+.wide{display:block;width:100%;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:14px;font-weight:600}
+.main{background:var(--acc);color:#06202a;border-color:var(--acc)}
+.note{text-align:center;color:var(--dim);padding:44px 16px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#101929;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:180px;text-align:center;color:var(--dim);font-size:13px;font-weight:600;padding:5px}
+nav span{display:block;font-size:21px;line-height:1.3}nav .on{color:var(--acc)}
+#m{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+#m[hidden]{display:none}
+.top{display:flex;gap:16px;margin:14px 0}.top .p{flex:0 0 38%;max-width:220px;border-radius:14px;align-self:flex-start}
+.top h1{font-size:23px;line-height:1.2;margin:0 0 6px}.top div p{margin:6px 0}
+.ic{width:1.2em;height:1.2em;vertical-align:-.25em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.i-star{fill:var(--gold);stroke:var(--gold)}.ic.i-hearton{fill:#ff4d67;stroke:#ff4d67}.ic.i-play{fill:currentColor}.ic.i-dice{stroke-width:2.2}
+h2 .ic,.brand b .ic{color:var(--acc)}h2 .ic.i-fire{color:#ff9152}.heart .ic,nav .ic,.p .ic{margin:0}.heart .ic{width:22px;height:22px}.p .ic{color:var(--dim)}
+nav .on .ic.i-heart,nav .on .ic.i-grid,nav .on .ic.i-home{fill:#5fdcf533}
+@media (prefers-reduced-motion:no-preference){.c{transition:border-color .15s}.c:hover{border-color:var(--acc)}}
+</style></head><body>
+<div class="wrap"><header><div class="brand"><b id="title"></b><button class="pill" id="rnd"></button><button class="pill" id="lang"></button></div>
+<input id="q" type="search" enterkeyhint="search" maxlength="100"></header><main id="v"></main></div>
+<nav id="nav"></nav><section id="m" role="dialog" aria-modal="true" hidden></section>
+<script>
+const tg = window.Telegram && Telegram.WebApp, inTg = !!(tg && tg.initData);
+const L = {
+ uz:{full:"To‘liq filmlar",fullt:"Bepul",part:"-qism",src:"Manba",yt:"YouTube’da ochish",rnd:"[[dice]]Tasodifiy",q:"Film nomini yozing",home:"Asosiy",genres:"Janrlar",favs:"Sevimlilar",trend:"[[fire]]Trendda",recent:"[[clock]]Oxirgi ochilganlar",found:"[[search]]Natijalar",n:"ta film",more:"Yana ko‘rsatish",none:"Hech narsa topilmadi. Inglizcha yoki ruscha nomini yozib ko‘ring.",nofav:"Hozircha bo‘sh. Yoqqan filmda [[heart]]ni bosing.",back:"← Orqaga",trailer:"[[play]]Treyler",watch:"[[tv]]Qayerda ko‘rish mumkin",legal:"Qonuniy ko‘rish",nodesc:"Tavsif yo‘q.",min:"daqiqa",votes:"ta baho",add:"[[heart]]Sevimlilarga qo‘shish",del:"[[hearton]]Sevimlilarda",load:"Yuklanmoqda…",retry:"Qayta urinish",fav:"Sevimli",
+  e:{off:"Bot hozir to‘xtatilgan.",auth:"Ilovani Telegramdagi bot orqali qayta oching.",blocked:"Siz uchun bot yopilgan.",slow:"Juda tez. Bir daqiqa kuting.",x:"Filmlar bazasi javob bermadi. Internetni tekshiring."}},
+ ru:{full:"Полные фильмы",fullt:"Бесплатно",part:" серия",src:"Источник",yt:"Открыть в YouTube",rnd:"[[dice]]Случайный",q:"Название фильма",home:"Главная",genres:"Жанры",favs:"Избранное",trend:"[[fire]]В тренде",recent:"[[clock]]Недавно открытые",found:"[[search]]Результаты",n:"фильмов",more:"Показать ещё",none:"Ничего не найдено. Попробуйте название на английском.",nofav:"Пока пусто. Нажмите [[heart]]на понравившемся фильме.",back:"← Назад",trailer:"[[play]]Трейлер",watch:"[[tv]]Где посмотреть",legal:"Легально смотреть",nodesc:"Описания нет.",min:"мин",votes:"оценок",add:"[[heart]]В избранное",del:"[[hearton]]В избранном",load:"Загрузка…",retry:"Повторить",fav:"Избранное",
+  e:{off:"Бот сейчас остановлен.",auth:"Откройте приложение заново через бота в Telegram.",blocked:"Для вас бот закрыт.",slow:"Слишком быстро. Подождите минуту.",x:"База фильмов не ответила. Проверьте интернет."}},
+ en:{full:"Full movies",fullt:"Free",part:"",src:"Source",yt:"Open in YouTube",rnd:"[[dice]]Random",q:"Search for a movie",home:"Home",genres:"Genres",favs:"Favourites",trend:"[[fire]]Trending",recent:"[[clock]]Recently opened",found:"[[search]]Results",n:"movies",more:"Show more",none:"Nothing found. Check the spelling or try the original title.",nofav:"Nothing here yet. Tap [[heart]]on a movie you like.",back:"← Back",trailer:"[[play]]Trailer",watch:"[[tv]]Where to watch",legal:"Watch legally",nodesc:"No description.",min:"min",votes:"votes",add:"[[heart]]Add to favourites",del:"[[hearton]]In favourites",load:"Loading…",retry:"Try again",fav:"Favourite",
+  e:{off:"The bot is stopped right now.",auth:"Reopen the app from the bot in Telegram.",blocked:"You can’t use this bot.",slow:"Too fast. Please wait a minute.",x:"The movie database didn’t respond. Check your internet."}}};
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let lang = store.get("lang",null), user=false, genres=[], free=[], favs=[], recent=store.get("recent",[]), tab="home", run=0;
+const $ = id => document.getElementById(id), s = k => L[lang][k];
+// O'zimiz chizgan ikonkalar: hamma qurilmada bir xil ko'rinadi. Matnda [[nom]] deb yoziladi.
+const H="M12 20.5C5.5 16 3 12.6 3 9a4.7 4.7 0 0 1 9-2.2A4.7 4.7 0 0 1 21 9c0 3.6-2.5 7-9 11.500z";
+const I={home:"M3.5 11 12 4l8.5 7M6 9.500V20h12V9.500M10 20v-5.500h4V20",
+ grid:"M4 4h6.500v6.500H4zM13.5 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.5 13.500H20V20h-6.500z",
+ heart:H,hearton:H,search:"M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3 20.5 20.5",
+ play:"M7 4.500v15l12.5-7.500z",star:"M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.300L12 17.2 6.4 20.3 7.6 14 3 9.600l6.3-.8z",
+ clock:"M12 3.500a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.500V12l3 2",
+ fire:"M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.7 2.2-4.8.2 1.5.8 2.3 1.6 2.800C10 9 10.5 5.5 12 3z",
+ tv:"M3.5 6h17v11h-17zM8.5 20.500h7",
+ dice:"M4 4h16v16H4zM8.5 8.500h.01M15.5 8.500h.01M12 12h.01M8.5 15.500h.01M15.5 15.500h.01",
+ film:"M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"};
+function icon(n){
+  const N="http://www.w3.org/2000/svg",v=document.createElementNS(N,"svg"),p=document.createElementNS(N,"path");
+  v.setAttribute("viewBox","0 0 24 24");v.setAttribute("aria-hidden","true");v.setAttribute("class","ic i-"+n);p.setAttribute("d",I[n]);v.append(p);return v}
+function rich(e,t){e.replaceChildren(...String(t).split(/\[\[(\w+)\]\]/).map((x,i)=>i%2&&I[x]?icon(x):x));return e}
+function el(tag,cls,text,kids){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)rich(e,text);(kids||[]).forEach(k=>k&&e.append(k));return e}
+function btn(cls,text,fn){const b=el("button",cls,text);b.type="button";b.onclick=fn;return b}
+async function api(path,body){
+  let r;
+  try{r=await fetch("api/"+path,{method:body?"POST":"GET",headers:{...(inTg?{"X-Init-Data":tg.initData}:{}),...(body?{"Content-Type":"application/json"}:{})},body:body&&JSON.stringify(body)})}
+  catch{throw "x"}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw d.error||"x";
+  return d;
+}
+function poster(m,size){const p=el("span","p",m.poster?null:"[[film]]");if(m.poster){const i=el("img");i.loading="lazy";i.alt="";i.src=m.poster.startsWith("http")?m.poster:`https://image.tmdb.org/t/p/${size||"w342"}${m.poster}`;i.onerror=()=>{rich(p,"[[film]]")};p.append(i)}return p}
+const isFav = id => favs.some(f=>f.id===id);
+async function toggle(m){
+  const on=!isFav(m.id), old=favs;
+  favs = on?[{id:m.id,title:m.title,year:m.year,rate:m.rate,poster:m.poster,full:m.full},...favs]:favs.filter(f=>f.id!==m.id);
+  if(inTg&&tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+  paint();
+  if(!user) return store.set("favs",favs);
+  try{await api("fav",{id:m.id,on})}catch{favs=old;paint()}
+}
+function paint(){
+  document.querySelectorAll("[data-id]").forEach(c=>{const on=isFav(+c.dataset.id);c.classList.toggle("on",on);const h=c.querySelector(".heart");if(h){rich(h,on?"[[hearton]]":"[[heart]]");h.setAttribute("aria-pressed",on)}});
+  const b=$("fb"); if(b) rich(b,isFav(+b.dataset.m)?s("del"):s("add"));
+  if(tab==="favs"&&$("m").hidden) show();
+}
+function card(m,mini){
+  const c=el("div","c"); c.dataset.id=m.id;
+  const o=btn("open",null,()=>open(m.id)); o.append(poster(m),el("span","i",null,[el("b",null,m.title),mini?null:el("span","dim",m.year||"")]));
+  c.append(o); if(m.rate&&!mini) c.append(el("span","rate","[[star]]"+m.rate.toFixed(1)));
+  if(m.full) c.append(el("span","tag"+(m.rate?"":" up"),"[[play]]"+s("fullt")));
+  if(!mini){const h=btn("heart","[[heart]]",()=>toggle(m));h.setAttribute("aria-label",s("fav"));c.append(h)}
+  return c;
+}
+const head=(a,b)=>el("div","sec",null,[el("h2",null,a),b?el("span","dim",b):null]);
+function fail(box,e,again){box.replaceChildren(el("div","note",L[lang].e[e]||L[lang].e.x),btn("wide",s("retry"),again))}
+async function list(box,query,title,count){
+  const id=++run, grid=el("div","grid"); let page=0;
+  const foot=el("div"); box.append(grid,foot);
+  async function next(){
+    foot.replaceChildren(el("div","note",s("load")));
+    try{
+      const d=await api(`movies?${query}&lang=${lang}&page=${page+1}`); if(id!==run) return; page++;
+      if(count) title.querySelector(".dim").textContent=`${d.total} ${s("n")}`;
+      const seen=new Set([...grid.children].map(c=>+c.dataset.id));
+      d.items.filter(m=>!seen.has(m.id)).forEach(m=>grid.append(card(m))); paint();
+      foot.replaceChildren(...(d.more?[btn("wide",s("more"),next)]:grid.children.length?[]:[el("div","note",s("none"))]));
+    }catch(e){if(id===run) fail(foot,typeof e==="string"?e:"x",next)}
+  }
+  await next();
+}
+function show(arg){
+  const v=$("v"); v.replaceChildren(); run++;
+  $("nav").replaceChildren(...[["home","home"],["full","play"],["genres","grid"],["favs","heart"]].map(([k,i])=>{const b=btn(tab===k?"on":"",null,()=>{tab=k;$("q").value="";show();scrollTo(0,0)});b.append(el("span",null,`[[${i}]]`),s(k));return b}));
+  const q=$("q").value.trim();
+  if(q){const h=head(s("found")," ");v.append(h);return list(v,"q="+encodeURIComponent(q),h,true)}
+  if(tab==="full") return v.append(head(s("full"),free.length?`${free.length} ${s("n")}`:""),free.length?el("div","grid",null,free.map(m=>card(m))):el("div","note",s("none"))),paint();
+  if(tab==="genres"){
+    if(arg){v.append(head(arg[lang]),btn("wide",s("back"),()=>show()),el("br"));return list(v,"genre="+arg.id)}
+    return v.append(head(s("genres")),el("div","chips",null,genres.map(g=>btn("",g[lang],()=>{show(g);scrollTo(0,0)}))));
+  }
+  if(tab==="favs"){
+    v.append(head(s("favs"),favs.length?`${favs.length} ${s("n")}`:""),favs.length?el("div","grid",null,favs.map(m=>card(m))):el("div","note",s("nofav")));
+    document.querySelectorAll("[data-id]").forEach(c=>{c.classList.add("on");rich(c.querySelector(".heart"),"[[hearton]]")}); return;
+  }
+  if(recent.length) v.append(head(s("recent")),el("div","row",null,recent.map(m=>card(m,true))));
+  if(free.length) v.append(head("[[play]]"+s("full")),el("div","row",null,free.slice(0,12).map(m=>card(m,true))));
+  v.append(head(s("trend"))); return list(v,"");
+}
+function link(u){inTg?tg.openLink(u):window.open(u,"_blank","noopener")}
+function close(){$("m").hidden=true;document.body.style.overflow="";if(inTg)tg.BackButton.hide();if(tab!=="genres"&&!$("q").value.trim()&&tab==="favs")show()}
+let last;
+async function open(id){
+  const m=$("m"); last=id; if(m.hidden){m.hidden=false;document.body.style.overflow="hidden";if(inTg)tg.BackButton.show()}
+  const w=el("div","wrap"), bk=btn("pill",s("back"),close); w.append(bk); const box=el("div"); w.append(box); m.replaceChildren(w); m.scrollTop=0; bk.focus();
+  box.append(el("div","note",s("load")));
+  try{
+    const d=await api(`movie/${id}?lang=${lang}`); if(last!==id||m.hidden) return;
+    const info=el("div",null,null,[el("h1",null,d.title),d.original&&d.original!==d.title?el("p","dim",d.original):null,
+      el("p",null,[d.year,d.runtime&&`${d.runtime} ${s("min")}`].filter(Boolean).join(" · ")),
+      d.votes?el("p",null,`[[star]]${d.rate.toFixed(1)}/10 (${d.votes} ${s("votes")})`):null,
+      el("p","dim",d.genres.map(g=>(genres.find(x=>x.id===g)||{})[lang]).filter(Boolean).join(", "))]);
+    const fb=btn("wide","",()=>toggle(d)); fb.id="fb"; fb.dataset.m=d.id;
+    box.replaceChildren(el("div","top",null,[poster(d,"w500"),info]));
+    d.videos.forEach((k,n)=>{
+      const f=el("iframe"); f.src=`https://www.youtube-nocookie.com/embed/${k}?playsinline=1&rel=0`; f.title=d.title; f.allow="fullscreen; encrypted-media; picture-in-picture"; f.allowFullscreen=true; f.loading="lazy"; f.referrerPolicy="strict-origin-when-cross-origin";
+      if(d.videos.length>1) box.append(el("p","dim",lang==="en"?`Part ${n+1}`:`${n+1}${s("part")}`));
+      box.append(el("div","vid",null,[f]),btn("wide",s("yt"),()=>link("https://www.youtube.com/watch?v="+k)));
+    });
+    if(d.videos.length) box.append(el("p","dim",`${s("src")}: ${d.channel}, YouTube`));
+    if(d.trailer) box.append(btn("wide main",s("trailer"),()=>link(d.trailer)));
+    if(d.watch) box.append(btn("wide",s("watch"),()=>link(d.watch)));
+    box.append(fb,d.id>0||d.overview?el("p",null,d.overview||s("nodesc")):"");
+    if(d.providers.length) box.append(el("p","dim",`${s("legal")}: ${d.providers.join(", ")} (JustWatch)`));
+    box.append(el("p","dim","This product uses the TMDB API but is not endorsed or certified by TMDB."));
+    if(id==="random") box.append(btn("wide",s("rnd"),()=>open("random")));
+    recent=[{id:d.id,title:d.title,year:d.year,rate:d.rate,poster:d.poster,full:d.full},...recent.filter(r=>r.id!==d.id)].slice(0,10); store.set("recent",recent); paint();
+  }catch(e){if(last===id) fail(box,typeof e==="string"?e:"x",()=>open(id))}
+}
+function words(){document.documentElement.lang=lang;rich($("rnd"),s("rnd"));$("lang").textContent=lang.toUpperCase();$("lang").setAttribute("aria-label","Til / Язык / Language");$("q").placeholder=s("q");$("q").setAttribute("aria-label",s("q"))}
+async function boot(){
+  lang=lang||"uz"; words();
+  try{
+    const d=await api("init"); user=d.user; genres=d.genres; free=d.free; favs=user?d.favs:store.get("favs",[]);
+    lang=store.get("lang",null)||d.lang||lang; rich($("title"),"[[film]]").append(d.title); document.title=d.title; words(); show();
+  }catch(e){fail($("v"),typeof e==="string"?e:"x",boot)}
+}
+let timer; $("q").oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>show(),500)};
+$("q").onkeydown=e=>{if(e.key==="Enter"){clearTimeout(timer);e.target.blur();show()}};
+$("rnd").onclick=()=>open("random");
+$("lang").onclick=()=>{lang={uz:"ru",ru:"en",en:"uz"}[lang];store.set("lang",lang);words();show()};
+document.onkeydown=e=>{if(e.key==="Escape"&&!$("m").hidden)close()};
+if(inTg){tg.ready();tg.expand();try{tg.setHeaderColor("#0b1424");tg.setBackgroundColor("#0b1424")}catch{}tg.BackButton.onClick(close)}
+boot();
+</script></body></html>
